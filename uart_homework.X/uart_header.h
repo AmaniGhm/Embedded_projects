@@ -34,6 +34,7 @@
 #include <xc.h> // include processor files - each processor file is guarded.  
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 // Constants
 #define TIMER1 1
@@ -48,7 +49,8 @@ void UART1_intialization();
 
 
 char buffer[4];
-int count = 0 , tot_count = 0;
+int count = 0 , tot_count = 0 , LED2_blinking = 0, int_count = 0 , main_count = 0;
+bool LED2_on = true; 
 
 // UART 1 Interrupt handler (ISR)
 void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt(){
@@ -68,7 +70,7 @@ void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt(){
 
         } else if (strcmp(buffer, "LD2") == 0){
 
-            IEC0bits.T2IE = !IEC0bits.T2IE;
+            LED2_on = !LED2_on;
         }
     }
 
@@ -80,9 +82,7 @@ void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt(){
 
 // Timer 2 Interrupt handler (ISR)
 void __attribute__((__interrupt__, __auto_psv__)) _T2Interrupt(){
-    
-   IFS0bits.T2IF = 0; // reset interrupt flag
-   LATGbits.LATG9 = !LATGbits.LATG9; // Toggle the pin state
+    int_count++;
 }
 
 // UART 1 initialization
@@ -138,7 +138,7 @@ void tmr_setup_period(int timer, int ms){
         T1CONbits.TCKPS = prescaler; // prescaler 1:256 
         T1CONbits.TON = 1; // starts the timer!
     } else if(timer == 2){
-        IEC0bits.T2IE = 1; // Enable the timer interrupt
+        //IEC0bits.T2IE = 1; // Enable the timer interrupt
         TMR2 = 0; // reset timer counter
         //PR2 = 56250; // (144 MHz / 2) / 16 / 10 < 65535!
         PR2 = temp_frq / scale ; // (144 MHz / 2) * 0.2 / scale < 65535!
@@ -158,6 +158,12 @@ void tmr_wait_period(int timer){
         } else if (timer == 2){
             if(IFS0bits.T2IF == 1){
             IFS0bits.T2IF = 0;
+            if (LED2_on == false){
+                LED2_blinking = 0;
+            } else{
+                LED2_blinking++;
+            }
+            main_count++;
             break;
             }
         }
@@ -174,8 +180,6 @@ void tmr_wait_ms(int timer, int ms){
 void seven_sec_funct(){
     tmr_wait_ms(TIMER1,7);
 }
-
-
 
 #ifdef	__cplusplus
 extern "C" {
