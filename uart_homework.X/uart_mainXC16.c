@@ -8,9 +8,6 @@
 
 #include "xc.h"
 #include "uart_header.h"
-#include <stdio.h>
-#include <string.h>
-
 
 
 int main(void) {
