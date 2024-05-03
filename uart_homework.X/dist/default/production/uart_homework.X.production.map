@@ -144,12 +144,12 @@ Default Scalar Model: Small
 
 section                    address   length (PC units)   length (bytes) (dec)
 -------                    -------   -----------------   --------------------
-.text                        0x200              0x1578          0x2034  (8244)
-.const                      0x1778                0x16            0x21  (33)
-.text                       0x178e               0x286           0x3c9  (969)
-.dinit                      0x1a14                0x3c            0x5a  (90)
+.text                        0x200              0x1572          0x202b  (8235)
+.const                      0x1772                0x16            0x21  (33)
+.text                       0x1788               0x294           0x3de  (990)
+.dinit                      0x1a1c                0x3c            0x5a  (90)
 
-                 Total "program" memory used (bytes):         0x2478  (9336) 1%
+                 Total "program" memory used (bytes):         0x2484  (9348) 1%
 
 
 Auxflash Memory  [Origin = 0x7fc000, Length = 0x3ffa]
@@ -215,131 +215,131 @@ External Symbols in Program Memory (by address):
                   0x000248                  __data_init
                   0x0002fa                  __U1RXInterrupt
                   0x0003a0                  __T2Interrupt
-                  0x0003c0                  __DefaultInterrupt
-                  0x0003c6                  ___fixsfdi
-                  0x000418                  ___floatsisf
-                  0x00041e                  __funpack
-                  0x000448                  ___divsf3x
-                  0x000448                  ___divsf3
-                  0x0005da                  __sdivf
-                  0x000606                  ___mulsf3
-                  0x000606                  ___mulsf3x
-                  0x000712                  __dnrmpackf
-                  0x000766                  __unpackdnrmf
-                  0x0007c4                  __typef
-                  0x0007f8                  __propnanf
-                  0x00080a                  __spackf
-                  0x0008b0                  __unpackf
-                  0x000966                  ___udivmoddi3
-                  0x000a4c                  ___udivdi3
-                  0x000a5a                  ___umoddi3
-                  0x000a62                  ___divdi3
-                  0x000ac2                  ___moddi3
-                  0x000b1e                  ___floatdisf
-                  0x000b3e                  ___floatundisf
-                  0x000b9c                  __fpack
-                  0x000bf4                  ___sio_sprintf_doux
-                  0x000c02                  _strcmp
-                  0x000c18                  _strlen
-                  0x000c48                  ___fmt_d
-                  0x000d00                  ___fmt_o
-                  0x000d72                  ___fmt_s
-                  0x000dc6                  ___cvt_u
-                  0x000e6c                  ___fmt_u
-                  0x000ec2                  ___fmt_x
-                  0x001020                  ___vsprintf
-                  0x001028                  ___pop_int
-                  0x0010d8                  ___pop_ptr
-                  0x00116e                  ___pad
-                  0x0011e8                  ___fmt_state
-                  0x0014f2                  ___printf_core
-                  0x001546                  _atoi
-                  0x001592                  _memcpy
-                  0x0015a0                  _memset
-                  0x001668                  _tolower
-                  0x001674                  ___tolower_l
-                  0x001676                  _toupper
-                  0x001682                  ___toupper_l
-                  0x001684                  ___vsnprintf
-                  0x0016ce                  ___pop_float
-                  0x001712                  ___vfprintf
-                  0x00172e                  ___extendsfdf2
-                  0x00176c                  ___mulp32eds3
-                  0x00176c                  ___mulp32peds3
-                  0x00176c                  ___mulsi3
-                  0x00178e                  _UART1_intialization
-                  0x0017c4                  _tmr_setup_period
-                  0x0018c2                  _tmr_wait_period
-                  0x001914                  _tmr_wait_ms
-                  0x001928                  _seven_sec_funct
-                  0x001934                  _main
+                  0x0003ba                  __DefaultInterrupt
+                  0x0003c0                  ___fixsfdi
+                  0x000412                  ___floatsisf
+                  0x000418                  __funpack
+                  0x000442                  ___divsf3x
+                  0x000442                  ___divsf3
+                  0x0005d4                  __sdivf
+                  0x000600                  ___mulsf3
+                  0x000600                  ___mulsf3x
+                  0x00070c                  __dnrmpackf
+                  0x000760                  __unpackdnrmf
+                  0x0007be                  __typef
+                  0x0007f2                  __propnanf
+                  0x000804                  __spackf
+                  0x0008aa                  __unpackf
+                  0x000960                  ___udivmoddi3
+                  0x000a46                  ___udivdi3
+                  0x000a54                  ___umoddi3
+                  0x000a5c                  ___divdi3
+                  0x000abc                  ___moddi3
+                  0x000b18                  ___floatdisf
+                  0x000b38                  ___floatundisf
+                  0x000b96                  __fpack
+                  0x000bee                  ___sio_sprintf_doux
+                  0x000bfc                  _strcmp
+                  0x000c12                  _strlen
+                  0x000c42                  ___fmt_d
+                  0x000cfa                  ___fmt_o
+                  0x000d6c                  ___fmt_s
+                  0x000dc0                  ___cvt_u
+                  0x000e66                  ___fmt_u
+                  0x000ebc                  ___fmt_x
+                  0x00101a                  ___vsprintf
+                  0x001022                  ___pop_int
+                  0x0010d2                  ___pop_ptr
+                  0x001168                  ___pad
+                  0x0011e2                  ___fmt_state
+                  0x0014ec                  ___printf_core
+                  0x001540                  _atoi
+                  0x00158c                  _memcpy
+                  0x00159a                  _memset
+                  0x001662                  _tolower
+                  0x00166e                  ___tolower_l
+                  0x001670                  _toupper
+                  0x00167c                  ___toupper_l
+                  0x00167e                  ___vsnprintf
+                  0x0016c8                  ___pop_float
+                  0x00170c                  ___vfprintf
+                  0x001728                  ___extendsfdf2
+                  0x001766                  ___mulp32eds3
+                  0x001766                  ___mulp32peds3
+                  0x001766                  ___mulsi3
+                  0x001788                  _UART1_intialization
+                  0x0017be                  _tmr_setup_period
+                  0x0018bc                  _tmr_wait_period
+                  0x00190a                  _tmr_wait_ms
+                  0x00191e                  _seven_sec_funct
+                  0x00192a                  _main
 
 External Symbols in Program Memory (by name):
 
-                  0x00178e                  _UART1_intialization
-                  0x0003c0                  __DefaultInterrupt
+                  0x001788                  _UART1_intialization
+                  0x0003ba                  __DefaultInterrupt
                   0x0003a0                  __T2Interrupt
                   0x0002fa                  __U1RXInterrupt
-                  0x000dc6                  ___cvt_u
-                  0x000a62                  ___divdi3
-                  0x000448                  ___divsf3
-                  0x000448                  ___divsf3x
-                  0x00172e                  ___extendsfdf2
-                  0x0003c6                  ___fixsfdi
-                  0x000b1e                  ___floatdisf
-                  0x000418                  ___floatsisf
-                  0x000b3e                  ___floatundisf
-                  0x000c48                  ___fmt_d
-                  0x000d00                  ___fmt_o
-                  0x000d72                  ___fmt_s
-                  0x0011e8                  ___fmt_state
-                  0x000e6c                  ___fmt_u
-                  0x000ec2                  ___fmt_x
-                  0x000ac2                  ___moddi3
-                  0x00176c                  ___mulp32eds3
-                  0x00176c                  ___mulp32peds3
-                  0x000606                  ___mulsf3
-                  0x000606                  ___mulsf3x
-                  0x00176c                  ___mulsi3
-                  0x00116e                  ___pad
-                  0x0016ce                  ___pop_float
-                  0x001028                  ___pop_int
-                  0x0010d8                  ___pop_ptr
-                  0x0014f2                  ___printf_core
-                  0x000bf4                  ___sio_sprintf_doux
-                  0x001674                  ___tolower_l
-                  0x001682                  ___toupper_l
-                  0x000a4c                  ___udivdi3
-                  0x000966                  ___udivmoddi3
-                  0x000a5a                  ___umoddi3
-                  0x001712                  ___vfprintf
-                  0x001684                  ___vsnprintf
-                  0x001020                  ___vsprintf
+                  0x000dc0                  ___cvt_u
+                  0x000a5c                  ___divdi3
+                  0x000442                  ___divsf3
+                  0x000442                  ___divsf3x
+                  0x001728                  ___extendsfdf2
+                  0x0003c0                  ___fixsfdi
+                  0x000b18                  ___floatdisf
+                  0x000412                  ___floatsisf
+                  0x000b38                  ___floatundisf
+                  0x000c42                  ___fmt_d
+                  0x000cfa                  ___fmt_o
+                  0x000d6c                  ___fmt_s
+                  0x0011e2                  ___fmt_state
+                  0x000e66                  ___fmt_u
+                  0x000ebc                  ___fmt_x
+                  0x000abc                  ___moddi3
+                  0x001766                  ___mulp32eds3
+                  0x001766                  ___mulp32peds3
+                  0x000600                  ___mulsf3
+                  0x000600                  ___mulsf3x
+                  0x001766                  ___mulsi3
+                  0x001168                  ___pad
+                  0x0016c8                  ___pop_float
+                  0x001022                  ___pop_int
+                  0x0010d2                  ___pop_ptr
+                  0x0014ec                  ___printf_core
+                  0x000bee                  ___sio_sprintf_doux
+                  0x00166e                  ___tolower_l
+                  0x00167c                  ___toupper_l
+                  0x000a46                  ___udivdi3
+                  0x000960                  ___udivmoddi3
+                  0x000a54                  ___umoddi3
+                  0x00170c                  ___vfprintf
+                  0x00167e                  ___vsnprintf
+                  0x00101a                  ___vsprintf
                   0x000248                  __data_init
                   0x000248                  __data_init_extended
-                  0x000712                  __dnrmpackf
-                  0x000b9c                  __fpack
-                  0x00041e                  __funpack
-                  0x0007f8                  __propnanf
+                  0x00070c                  __dnrmpackf
+                  0x000b96                  __fpack
+                  0x000418                  __funpack
+                  0x0007f2                  __propnanf
                   0x00023c                  __psv_init
                   0x000200                  __resetPRI
-                  0x0005da                  __sdivf
-                  0x00080a                  __spackf
-                  0x0007c4                  __typef
-                  0x000766                  __unpackdnrmf
-                  0x0008b0                  __unpackf
-                  0x001546                  _atoi
-                  0x001934                  _main
-                  0x001592                  _memcpy
-                  0x0015a0                  _memset
-                  0x001928                  _seven_sec_funct
-                  0x000c02                  _strcmp
-                  0x000c18                  _strlen
-                  0x0017c4                  _tmr_setup_period
-                  0x001914                  _tmr_wait_ms
-                  0x0018c2                  _tmr_wait_period
-                  0x001668                  _tolower
-                  0x001676                  _toupper
+                  0x0005d4                  __sdivf
+                  0x000804                  __spackf
+                  0x0007be                  __typef
+                  0x000760                  __unpackdnrmf
+                  0x0008aa                  __unpackf
+                  0x001540                  _atoi
+                  0x00192a                  _main
+                  0x00158c                  _memcpy
+                  0x00159a                  _memset
+                  0x00191e                  _seven_sec_funct
+                  0x000bfc                  _strcmp
+                  0x000c12                  _strlen
+                  0x0017be                  _tmr_setup_period
+                  0x00190a                  _tmr_wait_ms
+                  0x0018bc                  _tmr_wait_period
+                  0x001662                  _tolower
+                  0x001670                  _toupper
 
 Memory Configuration
 
@@ -389,7 +389,7 @@ LOAD /opt/microchip/xc16/v2.10/bin/bin/../../lib/libfx-elf.a
                   0x000002          0x2 SHORT 0x0 ((ABSOLUTE (__reset) >> 0x10) & 0x7f)
                   0x000003          0x2 SHORT 0x0
 
-.text             0x000200       0x1578
+.text             0x000200       0x1572
  *(.init)
  .init            0x000200         0x48 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(crt0_extendedep.o)
                   0x000200                  __reset
@@ -401,170 +401,170 @@ LOAD /opt/microchip/xc16/v2.10/bin/bin/../../lib/libfx-elf.a
  *(.user_init)
  *(.handle)
  *(.isr*)
- .isr.text        0x0002fa         0xc6 build/default/production/uart_mainXC16.o
+ .isr.text        0x0002fa         0xc0 build/default/production/uart_mainXC16.o
                   0x0002fa                  __U1RXInterrupt
                   0x0003a0                  __T2Interrupt
- .isr             0x0003c0          0x4 default_isr
-                  0x0003c0                  __DefaultInterrupt
+ .isr             0x0003ba          0x4 default_isr
+                  0x0003ba                  __DefaultInterrupt
  *(.libc)
  *(.libm)
  *(.libdsp)
  *(.lib*)
  .libpic30_crt_start_mode
-                  0x0003c4          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(crt_start_mode_normalep.Meo)
-                  0x0003c4                  __crt_start_mode_normal
-                  0x0003c4                  __crt_start_mode
- .libm.fixsfdi    0x0003c6         0x52 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(fixsfdi.EP_o)
-                  0x0003c6                  _(float, int, long long, short, float, double, int)
+                  0x0003be          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(crt_start_mode_normalep.Meo)
+                  0x0003be                  __crt_start_mode_normal
+                  0x0003be                  __crt_start_mode
+ .libm.fixsfdi    0x0003c0         0x52 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(fixsfdi.EP_o)
+                  0x0003c0                  _(float, int, long long, short, float, double, int)
  .libm.floatsisf
-                  0x000418          0x6 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatsisf.EP_o)
-                  0x000418                  ___floatsisf
- .libm.funpack    0x00041e         0x2a /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(funpack.EP_o)
-                  0x00041e                  __funpack
- .libmx           0x000448        0x1be /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divsf3x.EP_o)
-                  0x000448                  ___divsf3x
-                  0x000448                  ___divsf3
-                  0x0005da                  __sdivf
- .libmx           0x000606        0x10c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsf3x.EP_o)
-                  0x000606                  ___mulsf3
-                  0x000606                  ___mulsf3x
- .libmx           0x000712         0x54 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(dnrmpackfx.EP_o)
-                  0x000712                  __dnrmpackf
- .libmx           0x000766         0x5e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(unpackdnrmfx.EP_o)
-                  0x000766                  __unpackdnrmf
- .libmx           0x0007c4         0x34 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(typefx.EP_o)
-                  0x0007c4                  __typef
- .libmx           0x0007f8         0x12 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(propnanfx.EP_o)
-                  0x0007f8                  __propnanf
- .libmx           0x00080a         0xa6 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(spackfx.EP_o)
-                  0x00080a                  __spackf
- .libmx           0x0008b0         0x66 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(unpackfx.EP_o)
-                  0x0008b0                  __unpackf
+                  0x000412          0x6 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatsisf.EP_o)
+                  0x000412                  ___floatsisf
+ .libm.funpack    0x000418         0x2a /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(funpack.EP_o)
+                  0x000418                  __funpack
+ .libmx           0x000442        0x1be /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divsf3x.EP_o)
+                  0x000442                  ___divsf3x
+                  0x000442                  ___divsf3
+                  0x0005d4                  __sdivf
+ .libmx           0x000600        0x10c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsf3x.EP_o)
+                  0x000600                  ___mulsf3
+                  0x000600                  ___mulsf3x
+ .libmx           0x00070c         0x54 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(dnrmpackfx.EP_o)
+                  0x00070c                  __dnrmpackf
+ .libmx           0x000760         0x5e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(unpackdnrmfx.EP_o)
+                  0x000760                  __unpackdnrmf
+ .libmx           0x0007be         0x34 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(typefx.EP_o)
+                  0x0007be                  __typef
+ .libmx           0x0007f2         0x12 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(propnanfx.EP_o)
+                  0x0007f2                  __propnanf
+ .libmx           0x000804         0xa6 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(spackfx.EP_o)
+                  0x000804                  __spackf
+ .libmx           0x0008aa         0x66 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(unpackfx.EP_o)
+                  0x0008aa                  __unpackf
  .libm.__PplusBdi
-                  0x000916         0x26 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
+                  0x000910         0x26 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
  .libm.__PminusBdi
-                  0x00093c         0x2a /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
+                  0x000936         0x2a /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
  .libm.__udivmoddi3
-                  0x000966         0xe6 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
-                  0x000966                  ___udivmoddi3
+                  0x000960         0xe6 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
+                  0x000960                  ___udivmoddi3
  .libm.__udivdi3
-                  0x000a4c          0xe /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
-                  0x000a4c                  ___udivdi3
+                  0x000a46          0xe /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
+                  0x000a46                  ___udivdi3
  .libm.__umoddi3
-                  0x000a5a          0x8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
-                  0x000a5a                  ___umoddi3
+                  0x000a54          0x8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
+                  0x000a54                  ___umoddi3
  .libm.__divdi3
-                  0x000a62         0x60 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
-                  0x000a62                  ___divdi3
+                  0x000a5c         0x60 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
+                  0x000a5c                  ___divdi3
  .libm.__moddi3
-                  0x000ac2         0x5c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
-                  0x000ac2                  ___moddi3
+                  0x000abc         0x5c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divmoddi3.EP_o)
+                  0x000abc                  ___moddi3
  .libm.floatdisf
-                  0x000b1e         0x20 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatdisf.EP_o)
-                  0x000b1e                  ___floatdisf
+                  0x000b18         0x20 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatdisf.EP_o)
+                  0x000b18                  ___floatdisf
  .libm.floatundisf
-                  0x000b3e         0x5e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatundisf.EP_o)
-                  0x000b3e                  ___floatundisf
- .libm.fpack      0x000b9c         0x4c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(fpack.EP_o)
-                  0x000b9c                  __fpack
+                  0x000b38         0x5e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatundisf.EP_o)
+                  0x000b38                  ___floatundisf
+ .libm.fpack      0x000b96         0x4c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(fpack.EP_o)
+                  0x000b96                  __fpack
  .libc.__wrap_sprintf
-                  0x000be8          0xc /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__sio_sprintf_doux.EP_o)
-                  0x000be8                  __dsprintf_cdnopuxX
-                  0x000be8                  __sprintf_cdnopuxX
+                  0x000be2          0xc /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__sio_sprintf_doux.EP_o)
+                  0x000be2                  __dsprintf_cdnopuxX
+                  0x000be2                  __sprintf_cdnopuxX
  .libc.__sio_sprintf_doux
-                  0x000bf4          0xe /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__sio_sprintf_doux.EP_o)
-                  0x000bf4                  ___sio_sprintf_doux
- .libc.strcmp     0x000c02         0x16 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(strcmp.EP_o)
-                  0x000c02                  _strcmp
- .libc.strlen     0x000c18         0x30 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(strlen.EP_o)
-                  0x000c18                  _strlen
- .libc.__fmt_d    0x000c48         0xb8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_d.EP_o)
-                  0x000c48                  ___fmt_d_needed
-                  0x000c48                  ___fmt_d
- .libc.__fmt_o    0x000d00         0x72 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_o.EP_o)
-                  0x000d00                  ___fmt_o_needed
-                  0x000d00                  ___fmt_o
- .libc.__fmt_s    0x000d72         0x54 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_s.EP_o)
-                  0x000d72                  ___fmt_s
-                  0x000d72                  ___fmt_0_needed
-                  0x000d72                  ___fmt_s_needed
- .libc.__cvt_u    0x000dc6         0xa6 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_u.EP_o)
-                  0x000dc6                  ___cvt_u
- .libc.__fmt_u    0x000e6c         0x56 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_u.EP_o)
-                  0x000e6c                  ___fmt_u_needed
-                  0x000e6c                  ___fmt_u
- .libc.__fmt_x    0x000ec2        0x15e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_x.EP_o)
-                  0x000ec2                  ___fmt_x
-                  0x000ec2                  ___fmt_x_needed
+                  0x000bee          0xe /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__sio_sprintf_doux.EP_o)
+                  0x000bee                  ___sio_sprintf_doux
+ .libc.strcmp     0x000bfc         0x16 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(strcmp.EP_o)
+                  0x000bfc                  _strcmp
+ .libc.strlen     0x000c12         0x30 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(strlen.EP_o)
+                  0x000c12                  _strlen
+ .libc.__fmt_d    0x000c42         0xb8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_d.EP_o)
+                  0x000c42                  ___fmt_d_needed
+                  0x000c42                  ___fmt_d
+ .libc.__fmt_o    0x000cfa         0x72 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_o.EP_o)
+                  0x000cfa                  ___fmt_o_needed
+                  0x000cfa                  ___fmt_o
+ .libc.__fmt_s    0x000d6c         0x54 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_s.EP_o)
+                  0x000d6c                  ___fmt_s
+                  0x000d6c                  ___fmt_0_needed
+                  0x000d6c                  ___fmt_s_needed
+ .libc.__cvt_u    0x000dc0         0xa6 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_u.EP_o)
+                  0x000dc0                  ___cvt_u
+ .libc.__fmt_u    0x000e66         0x56 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_u.EP_o)
+                  0x000e66                  ___fmt_u_needed
+                  0x000e66                  ___fmt_u
+ .libc.__fmt_x    0x000ebc        0x15e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__fmt_x.EP_o)
+                  0x000ebc                  ___fmt_x
+                  0x000ebc                  ___fmt_x_needed
  .libc.__vsprintf
-                  0x001020          0x8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__int_vsprintf.EP_o)
-                  0x001020                  ___vsprintf
+                  0x00101a          0x8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__int_vsprintf.EP_o)
+                  0x00101a                  ___vsprintf
  .libc.__pop_int
-                  0x001028         0xb0 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__pop_int.EP_o)
-                  0x001028                  ___pop_int_needed
-                  0x001028                  ___pop_int
+                  0x001022         0xb0 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__pop_int.EP_o)
+                  0x001022                  ___pop_int_needed
+                  0x001022                  ___pop_int
  .libc.__pop_ptr
-                  0x0010d8         0x70 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__pop_ptr.EP_o)
-                  0x0010d8                  ___pop_ptr
-                  0x0010d8                  ___pop_ptr_needed
+                  0x0010d2         0x70 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__pop_ptr.EP_o)
+                  0x0010d2                  ___pop_ptr
+                  0x0010d2                  ___pop_ptr_needed
  .libc.__string_out
-                  0x001148         0x26 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
-                  0x001148                  ___out
- .libc.__pad      0x00116e         0x74 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
-                  0x00116e                  ___pad
+                  0x001142         0x26 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
+                  0x001142                  ___out
+ .libc.__pad      0x001168         0x74 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
+                  0x001168                  ___pad
  .libc.__dummy_fmt3
-                  0x0011e2          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
+                  0x0011dc          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
  .libc.__dummy_fmt4
-                  0x0011e4          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
-                  0x0011e4                  ___fmt_a
-                  0x0011e4                  ___fmt_fp
+                  0x0011de          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
+                  0x0011de                  ___fmt_a
+                  0x0011de                  ___fmt_fp
  .libc.__dummy_fmts
-                  0x0011e6          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
+                  0x0011e0          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
  .libc.__fmt_state
-                  0x0011e8         0x32 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
-                  0x0011e8                  ___fmt_state
+                  0x0011e2         0x32 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
+                  0x0011e2                  ___fmt_state
  .libc.vfpfcnvrt.clone.0
-                  0x00121a        0x2d8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
+                  0x001214        0x2d8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
  .libc.__printf_core
-                  0x0014f2         0x40 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
-                  0x0014f2                  ___printf_core
+                  0x0014ec         0x40 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__printf_core.EP_o)
+                  0x0014ec                  ___printf_core
  .libc.__isspace
-                  0x001532         0x14 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(atoi.EP_o)
- .libc.atoi       0x001546         0x4c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(atoi.EP_o)
-                  0x001546                  _atoi
- .libc.memcpy     0x001592          0xe /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(memcpy.EP_o)
-                  0x001592                  _memcpy
- .libc.memset     0x0015a0         0xc8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(memset.EP_o)
-                  0x0015a0                  _memset
- .libc.tolower    0x001668          0xc /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(tolower.EP_o)
-                  0x001668                  _tolower
+                  0x00152c         0x14 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(atoi.EP_o)
+ .libc.atoi       0x001540         0x4c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(atoi.EP_o)
+                  0x001540                  _atoi
+ .libc.memcpy     0x00158c          0xe /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(memcpy.EP_o)
+                  0x00158c                  _memcpy
+ .libc.memset     0x00159a         0xc8 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(memset.EP_o)
+                  0x00159a                  _memset
+ .libc.tolower    0x001662          0xc /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(tolower.EP_o)
+                  0x001662                  _tolower
  .libc.__tolower_l
-                  0x001674          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(tolower.EP_o)
-                  0x001674                  _tolower_l
-                  0x001674                  ___tolower_l
- .libc.toupper    0x001676          0xc /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(toupper.EP_o)
-                  0x001676                  _toupper
+                  0x00166e          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(tolower.EP_o)
+                  0x00166e                  _tolower_l
+                  0x00166e                  ___tolower_l
+ .libc.toupper    0x001670          0xc /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(toupper.EP_o)
+                  0x001670                  _toupper
  .libc.__toupper_l
-                  0x001682          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(toupper.EP_o)
-                  0x001682                  _toupper_l
-                  0x001682                  ___toupper_l
+                  0x00167c          0x2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(toupper.EP_o)
+                  0x00167c                  _toupper_l
+                  0x00167c                  ___toupper_l
  .libc.__vsnprintf
-                  0x001684         0x4a /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__int_vsnprintf.EP_o)
-                  0x001684                  ___vsnprintf
+                  0x00167e         0x4a /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__int_vsnprintf.EP_o)
+                  0x00167e                  ___vsnprintf
  .libc.__pop_float
-                  0x0016ce         0x44 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__pop_float.EP_o)
-                  0x0016ce                  ___pop_float_needed
-                  0x0016ce                  ___pop_float
+                  0x0016c8         0x44 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__pop_float.EP_o)
+                  0x0016c8                  ___pop_float_needed
+                  0x0016c8                  ___pop_float
  .libc.__vfprintf
-                  0x001712         0x1c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__int_vfprintf.EP_o)
-                  0x001712                  ___vfprintf
+                  0x00170c         0x1c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-elf.a(__int_vfprintf.EP_o)
+                  0x00170c                  ___vfprintf
  .libm.extendsfdf2
-                  0x00172e         0x3e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(extendsfdf.EP_o)
-                  0x00172e                  ___extendsfdf2
- .libm.mulsi3     0x00176c          0xc /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsi3.EP_o)
-                  0x00176c                  ___mulp32eds3
-                  0x00176c                  ___mulp32peds3
-                  0x00176c                  ___mulsi3
+                  0x001728         0x3e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(extendsfdf.EP_o)
+                  0x001728                  ___extendsfdf2
+ .libm.mulsi3     0x001766          0xc /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsi3.EP_o)
+                  0x001766                  ___mulp32eds3
+                  0x001766                  ___mulp32peds3
+                  0x001766                  ___mulsi3
 
 usercode
  *(usercode)
@@ -596,25 +596,25 @@ __FUID0
 .comment
  *(.comment)
 
-.debug_info       0x000000       0x2530
+.debug_info       0x000000       0x2521
  *(.debug_info)
- .debug_info      0x000000       0x1bce build/default/production/uart_mainXC16.o
- .debug_info      0x001bce         0x8d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(fixsfdi.EP_o)
- .debug_info      0x001c5b         0x8f /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatsisf.EP_o)
- .debug_info      0x001cea         0x8d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(funpack.EP_o)
- .debug_info      0x001d77         0x9d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divsf3x.EP_o)
- .debug_info      0x001e14         0x9d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsf3x.EP_o)
- .debug_info      0x001eb1         0xa0 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(dnrmpackfx.EP_o)
- .debug_info      0x001f51         0xa2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(unpackdnrmfx.EP_o)
- .debug_info      0x001ff3         0x9c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(typefx.EP_o)
- .debug_info      0x00208f         0x9f /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(propnanfx.EP_o)
- .debug_info      0x00212e         0x9d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(spackfx.EP_o)
- .debug_info      0x0021cb         0x9e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(unpackfx.EP_o)
- .debug_info      0x002269         0x8f /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatdisf.EP_o)
- .debug_info      0x0022f8         0x91 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatundisf.EP_o)
- .debug_info      0x002389         0x8b /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(fpack.EP_o)
- .debug_info      0x002414         0x90 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(extendsfdf.EP_o)
- .debug_info      0x0024a4         0x8c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsi3.EP_o)
+ .debug_info      0x000000       0x1bbf build/default/production/uart_mainXC16.o
+ .debug_info      0x001bbf         0x8d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(fixsfdi.EP_o)
+ .debug_info      0x001c4c         0x8f /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatsisf.EP_o)
+ .debug_info      0x001cdb         0x8d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(funpack.EP_o)
+ .debug_info      0x001d68         0x9d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(divsf3x.EP_o)
+ .debug_info      0x001e05         0x9d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsf3x.EP_o)
+ .debug_info      0x001ea2         0xa0 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(dnrmpackfx.EP_o)
+ .debug_info      0x001f42         0xa2 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(unpackdnrmfx.EP_o)
+ .debug_info      0x001fe4         0x9c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(typefx.EP_o)
+ .debug_info      0x002080         0x9f /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(propnanfx.EP_o)
+ .debug_info      0x00211f         0x9d /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(spackfx.EP_o)
+ .debug_info      0x0021bc         0x9e /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(unpackfx.EP_o)
+ .debug_info      0x00225a         0x8f /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatdisf.EP_o)
+ .debug_info      0x0022e9         0x91 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(floatundisf.EP_o)
+ .debug_info      0x00237a         0x8b /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(fpack.EP_o)
+ .debug_info      0x002405         0x90 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(extendsfdf.EP_o)
+ .debug_info      0x002495         0x8c /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsi3.EP_o)
  *(.gnu.linkonce.wi.*)
 
 .debug_abbrev     0x000000        0x2bb
@@ -658,13 +658,13 @@ __FUID0
  .debug_line      0x00084a         0x59 /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(extendsfdf.EP_o)
  .debug_line      0x0008a3         0x3a /opt/microchip/xc16/v2.10/bin/bin/../../lib/libc99-pic30-elf.a(mulsi3.EP_o)
 
-.debug_frame      0x000000        0x152
+.debug_frame      0x000000        0x14c
  *(.debug_frame)
- .debug_frame     0x000000        0x152 build/default/production/uart_mainXC16.o
+ .debug_frame     0x000000        0x14c build/default/production/uart_mainXC16.o
 
-.debug_str        0x000000         0xce
+.debug_str        0x000000         0xb9
  *(.debug_str)
- .debug_str       0x000000         0xce build/default/production/uart_mainXC16.o
+ .debug_str       0x000000         0xb9 build/default/production/uart_mainXC16.o
 
 .debug_loc
  *(.debug_loc)
@@ -3539,17 +3539,17 @@ __c30_signature
  .ivt._T2Interrupt
                   0x000022          0x2 build/default/production/uart_mainXC16.o
 
-.const              0x9778         0x16 load address 0x001778  
- .const             0x9778         0x16 build/default/production/uart_mainXC16.o
+.const              0x9772         0x16 load address 0x001772  
+ .const             0x9772         0x16 build/default/production/uart_mainXC16.o
 
-.text             0x00178e        0x286
- .text            0x00178e        0x286 build/default/production/uart_mainXC16.o
-                  0x00178e                  _UART1_intialization
-                  0x0017c4                  _tmr_setup_period
-                  0x0018c2                  _tmr_wait_period
-                  0x001914                  _tmr_wait_ms
-                  0x001928                  _seven_sec_funct
-                  0x001934                  _main
+.text             0x001788        0x294
+ .text            0x001788        0x294 build/default/production/uart_mainXC16.o
+                  0x001788                  _UART1_intialization
+                  0x0017be                  _tmr_setup_period
+                  0x0018bc                  _tmr_wait_period
+                  0x00190a                  _tmr_wait_ms
+                  0x00191e                  _seven_sec_funct
+                  0x00192a                  _main
 
-.dinit            0x001a14         0x3c
- .dinit           0x001a14         0x3c data_init
+.dinit            0x001a1c         0x3c
+ .dinit           0x001a1c         0x3c data_init

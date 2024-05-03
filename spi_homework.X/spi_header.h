@@ -48,6 +48,7 @@ void UART1_intialization();
 void spi1_configuration();
 int spi_write(unsigned int addr, int data);
 int spi_read(unsigned int addr);
+int* spi_read_two_reg(unsigned int addr);
 
 // Variables
 char buffer;
@@ -60,7 +61,7 @@ void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt(){
     buffer = U1RXREG;
     
     if (buffer == 'I'){
-        U1TXREG = Chip_ID;
+    //    U1TXREG = Chip_ID;
     }
 
     if (U1STAbits.OERR == 1){
@@ -81,7 +82,7 @@ void UART1_intialization(){
     TRISDbits.TRISD11 = 1; // RPI75 is the RD11 (RD11/RX receiver (input))
     RPINR18bits.U1RXR = 0x4B;// mapping the uart pin to remapable pin RPI75 (75 = 0x4B)
 
-    IEC0bits.U1RXIE = 1; // uart1 receive interrupt enable 
+    // IEC0bits.U1RXIE = 1; // uart1 receive interrupt enable 
 
     // UART Transmitter pin remapping
     TRISDbits.TRISD0 = 0; // RP64 is the RD0 (RD0/TX transmitter (output))
@@ -172,9 +173,33 @@ int spi_read(unsigned int addr){
     SPI1BUF = 0x00; // clocking out zeros so that the chip can send the value
     while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
     value_from_chip = SPI1BUF;
+    //U1TXREG = value_from_chip;
     LATDbits.LATD6 = 1; // Enable the chip
     return value_from_chip;
 }
+
+int* spi_read_two_reg(unsigned int addr){
+    LATDbits.LATD6 = 0; // Enable the chip
+    int trash;
+    signed int value_from_chip[3];
+    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
+    SPI1BUF = addr | 0x80;       // Set the MSB to 1 to indicate a read operation
+    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
+    trash = SPI1BUF;
+    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
+    SPI1BUF = 0x00; // clocking out zeros so that the chip can send the value of the first register
+    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
+    value_from_chip[0] = SPI1BUF;
+    // U1TXREG = value_from_chip[0];
+    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
+    SPI1BUF = 0x00; // clocking out zeros so that the chip can send the value of the second register
+    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
+    value_from_chip[1] = SPI1BUF;
+    // U1TXREG = value_from_chip[1];
+    LATDbits.LATD6 = 1; // disable the chip
+    return value_from_chip;
+}
+
 
 // Write to address "addr" the data "data" 
 int spi_write(unsigned int addr , int data){ 

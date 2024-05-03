@@ -42,7 +42,7 @@
 
 // prototypes
 void tmr_setup_period(int timer, int ms); 
-void tmr_wait_period(int timer); 
+int tmr_wait_period(int timer); 
 void seven_sec_funct();
 void tmr_wait_ms(int timer, int ms);
 void UART1_intialization();
@@ -82,7 +82,6 @@ void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt(){
 
 // Timer 2 Interrupt handler (ISR)
 void __attribute__((__interrupt__, __auto_psv__)) _T2Interrupt(){
-    int_count++;
 }
 
 // UART 1 initialization
@@ -148,26 +147,26 @@ void tmr_setup_period(int timer, int ms){
 }
 
 // uses the timer flag to wait until it has expired
-void tmr_wait_period(int timer){
-    while (1){
-        if (timer == 1){
-            if(IFS0bits.T1IF == 1){
-            IFS0bits.T1IF = 0;
-            break;
-            }
-        } else if (timer == 2){
-            if(IFS0bits.T2IF == 1){
-            IFS0bits.T2IF = 0;
-            if (LED2_on == false){
-                LED2_blinking = 0;
-            } else{
-                LED2_blinking++;
-            }
-            main_count++;
-            break;
+int tmr_wait_period(int timer){
+   
+        while (1){
+            if (timer == 1){
+                if(IFS0bits.T1IF == 1){
+                    IFS0bits.T1IF = 0;
+                    return 0;
+                }
+            } else if (timer == 2){
+                if(IFS0bits.T2IF == 1){
+                    IFS0bits.T2IF = 0;
+                    if (LED2_on == false){
+                        LED2_blinking = 0;
+                    } else{
+                        LED2_blinking++;
+                    }
+                    return 0;
+                }
             }
         }
-    }
 }
 
 // Timer function
