@@ -42,6 +42,21 @@
 #define TIMER2 2
 #define BUFFER_SIZE 64
 
+// Circular buffer structure
+typedef struct {
+    char buffer[BUFFER_SIZE];
+    int head;
+    int tail;
+} CircularFifo;
+
+CircularFifo fifo_buffer;
+
+// Variables
+char buffer;
+int Chip_ID = 0x00, count = 0, star_count = 0;
+// char msg[20] ;
+bool transmit = false;
+
 // prototypes
 void tmr_setup_period(int timer, int ms); 
 int tmr_wait_period(int timer); 
@@ -54,21 +69,11 @@ int spi_read(unsigned int addr);
 void spi_read_two_reg(uint8_t addr , int16_t *value_from_chip);
 void algorithm();
 int compute_average(signed int* arr, int size);
-
-// Circular buffer structure
-typedef struct {
-    char buffer[BUFFER_SIZE];
-    int head;
-    int tail;
-    bool full;
-} CircularFifo;
-
-// Variables
-char buffer;
-int Chip_ID = 0x00, count = 0;
-char msg[20] ;
-bool transmit = false;
-CircularFifo fifo;
+void fifo_init(CircularFifo *fifo);
+bool fifo_is_empty(CircularFifo *fifo);
+bool fifo_is_full(CircularFifo *fifo);
+void fifo_enqueue(CircularFifo *fifo, char data);
+char fifo_dequeue(CircularFifo *fifo);
 
 /*  ISR  */
 
@@ -76,27 +81,25 @@ CircularFifo fifo;
 void __attribute__((__interrupt__, __auto_psv__)) _U1TXInterrupt()
 {
     IFS0bits.U1TXIF = 0;
-    int i;
+    char temp;
     if (transmit)
     {
-        for (i = count; i < count + 5; i++)
+        for (int i = 0; i < 4; i++)
         {
-            if (msg[i] == '\0')
-                break;
-            U1TXREG = msg[i];
+            temp = fifo_dequeue(&fifo_buffer);
+            if (temp == '*')
+            {
+                if (star_count == 1)
+                {
+                    U1TXREG = temp;
+                    transmit = false;
+                    star_count = 0;
+                    break;
+                }
+                star_count++;
+            }
+            U1TXREG = temp;
          }
-        if(count >= strlen(msg)){
-            count = 0;
-            transmit = false;
-        }
-        else
-        {
-            count += 4;
-        }
-     }
-     else
-     {
-         // Do nothing 
      }
 
 }
@@ -311,31 +314,19 @@ void spi1_configuration(){
     SPI1STATbits.SPIEN = 1; // Enable the SPI
 }
 
-
 void fifo_init(CircularFifo *fifo) {
     fifo->head = 0;
     fifo->tail = 0;
-    fifo->full = false;
-}
-
-bool fifo_is_empty(CircularFifo *fifo) {
-    return (fifo->head == fifo->tail) && !fifo->full;
-}
-
-bool fifo_is_full(CircularFifo *fifo) {
-    return fifo->full;
 }
 
 void fifo_enqueue(CircularFifo *fifo, char data) {
     fifo->buffer[fifo->head] = data;
     fifo->head = (fifo->head + 1) % BUFFER_SIZE;
-    fifo->full = (fifo->head == fifo->tail);
 }
 
 char fifo_dequeue(CircularFifo *fifo) {
     char data = fifo->buffer[fifo->tail];
     fifo->tail = (fifo->tail + 1) % BUFFER_SIZE;
-    fifo->full = false;
     return data;
 }
 

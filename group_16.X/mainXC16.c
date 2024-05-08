@@ -13,6 +13,8 @@ int main(void) {
     int x_axis_data[3], y_axis_data[3], z_axis_data[3], count_4 = 0, count_20 = 0, readings = 0, ret, misse_ddl = 0;
     signed int result, MSB, LSB, x_axis_value, y_axis_value, z_axis_value, x_axis_array[5], y_axis_array[5], z_axis_array[5];
     double angle_deg;
+    char msg[30];
+    fifo_init(&fifo_buffer);
 
     // Initialization
     pin_initialization();
@@ -50,40 +52,31 @@ int main(void) {
             z_axis_array[readings] = z_axis_value;
 
             readings++;
-        } else if (readings == 5) {
-            
+          if (readings == 5) {
+
             x_axis_value = compute_average(x_axis_array, 5); // average value of x axis values
             y_axis_value = compute_average(y_axis_array, 5); // average value of y axis values
             z_axis_value = compute_average(z_axis_array, 5); // average value of z axis values
-            angle_deg = atan2(y_axis_value, x_axis_value) * (180.0 / M_PI); // atan2 returns angle in radians
+            angle_deg = atan2(y_axis_value, x_axis_value) * (180.0 / M_PI); // atan2 returns angle in radians;
             readings = 0;
             count_4 = 0;
-            
+
+            }
         }
-        
+
         if(count_20 == 20){
 
             count_20 = 0;
-            // this is the first critical region
-            sprintf(msg, "MAG,%d,%d,%d*", x_axis_value,y_axis_value,z_axis_value);
-            // first critical region end
+            sprintf(msg, "$MAG,%d,%d,%d*$YAW,%.1f*", x_axis_value,y_axis_value,z_axis_value,angle_deg);
+            for (int i = 0; i < strlen(msg); i++)
+                fifo_enqueue(&fifo_buffer, msg[i]);
             transmit = true;
-            U1TXREG = '$';
+            U1TXREG = fifo_dequeue(&fifo_buffer);
 
-            //while (transmit == true); // the second transition won't happen until the first message is fully transmitter
-            // this is causing the 
-            // this is the second critical region
-            //sprintf(msg, "YAW,%d*", angle_deg);
-            // second critical region end
-            // transmit = true;
-            // U1TXREG = '$';
-            
         }
-
         if (misse_ddl != 0) { // If T1 is pressed send the number of missed deadlines of 10s timer
             LATAbits.LATA0 = 1;  // Turn on the LED1
         }
-
         misse_ddl += tmr_wait_period(TIMER2);
         count_4++;
         count_20++;
