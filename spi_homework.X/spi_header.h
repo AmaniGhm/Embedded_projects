@@ -54,7 +54,7 @@ int* spi_read_two_reg(unsigned int addr);
 char buffer;
 int Chip_ID = 0x00;
 
-// UART 1 Interrupt handler (ISR)
+// UART 1 Receive Interrupt handler (ISR)
 void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt(){
 
     IFS0bits.U1RXIF = 0;
@@ -70,6 +70,34 @@ void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt(){
 
 }
 
+ char msg[15] , count = 0;
+ bool transmit = false;
+ // UART 1 Transmit Interrupt handler (ISR)
+ void __attribute__((__interrupt__, __auto_psv__)) _U1TXInterrupt()
+ {
+     IFS0bits.U1TXIF = 0;
+     int i;
+     if (transmit)
+     {
+         for (i = count; i < count+5; i++)
+         {
+            if (msg[i] == '\0')
+                break;
+            U1TXREG = msg[i];
+         }
+        if(count >= strlen(msg)){
+            count = 0;
+        }else{
+            count += 4;
+        }
+     }
+     else
+     {
+         // Do nothing 
+     }
+
+}
+
 // Timer 2 Interrupt handler (ISR)
 void __attribute__((__interrupt__, __auto_psv__)) _T2Interrupt(){
     IFS0bits.T2IF = 0; // reset interrupt flag
@@ -82,7 +110,8 @@ void UART1_intialization(){
     TRISDbits.TRISD11 = 1; // RPI75 is the RD11 (RD11/RX receiver (input))
     RPINR18bits.U1RXR = 0x4B;// mapping the uart pin to remapable pin RPI75 (75 = 0x4B)
 
-    // IEC0bits.U1RXIE = 1; // uart1 receive interrupt enable 
+    //IEC0bits.U1RXIE = 1; // uart1 receive interrupt enable 
+    IEC0bits.U1TXIE = 1; // uart1 transmit interrupt enable 
 
     // UART Transmitter pin remapping
     TRISDbits.TRISD0 = 0; // RP64 is the RD0 (RD0/TX transmitter (output))
@@ -91,7 +120,7 @@ void UART1_intialization(){
     // Interrupt when a character is transferred to the Transmit Shift Register (this implies there is at
     // least one character open in the transmit buffer) (UTXISEL = 0b00)
     U1STAbits.UTXISEL1 = 0b0; 
-    U1STAbits.UTXISEL0 = 0b0; 
+    U1STAbits.UTXISEL0 = 0b1; 
     
     U1STAbits.URXISEL = 0b00; // Receive Interrupt Mode Selection bits (receive an interrupt for every character)
     U1BRG = 467.75; // Setting the Baudrate FCy / (16 * desired baud rate)
@@ -200,7 +229,6 @@ int* spi_read_two_reg(unsigned int addr){
     return value_from_chip;
 }
 
-
 // Write to address "addr" the data "data" 
 int spi_write(unsigned int addr , int data){ 
     LATDbits.LATD6 = 0; // Enable the chip
@@ -219,6 +247,23 @@ int spi_write(unsigned int addr , int data){
 
 // SPI initialization (Fcy = 72Mhz , The SPI clock is 281.25KHz)
 void spi1_configuration(){
+    // setting pins input and output
+    TRISFbits.TRISF13 = 0;      // Set pin (RF13) as output (MOSI)
+    TRISAbits.TRISA1 = 1;       // Set pin (RFA1) as input (MISO)
+    TRISFbits.TRISF12 = 0;      // Set pin (RF12) as output (SCK clock)
+    TRISBbits.TRISB3 = 0;       // Set pin (RB3) as output (CS chip select of the SPI)
+    TRISBbits.TRISB4 = 0;       // Set pin (RB3) as output (CS chip select of the SPI)
+    TRISDbits.TRISD6 = 0;       // Set pin (RB3) as output (CS chip select of the SPI magnetometer)
+
+    LATBbits.LATB3 = 1;       // Set pin (RB3) as output (CS chip select of the SPI)
+    LATBbits.LATB4 = 1;       // Set pin (RB3) as output (CS chip select of the SPI)
+    LATDbits.LATD6 = 1;       // Set pin (RB3) as output (CS chip select of the SPI magnetometer)
+
+    // remapping pins 
+    RPINR20bits.SDI1R = 0b0010001;  // MISO (SDI1 : data input) (RPI17) 
+    RPOR12bits.RP109R = 0b0000101;  // MOSI (SDO1 : data output) (RP109)
+    RPOR11bits.RP108R = 0b0000110;  // SCK1 : clock output 
+
     SPI1CON1bits.MSTEN = 1;     // set the chip to master mode  
     SPI1CON1bits.MODE16 = 0;    // byte mode (8-bit)
     SPI1CON1bits.PPRE = 0b00;   // Primary prescaler 1:1 (0b00 for 64:1) 
