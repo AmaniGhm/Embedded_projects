@@ -71,11 +71,8 @@ int main(void) {
             for (int i = 0; i < strlen(msg); i++)
                 fifo_enqueue(&fifo_buffer, msg[i]);
             transmit = true;
-            U1TXREG = fifo_dequeue(&fifo_buffer);
+            U1TXREG = fifo_dequeue(&fifo_buffer); // Start the transmition 
 
-        }
-        if (misse_ddl != 0) { // If T1 is pressed send the number of missed deadlines of 10s timer
-            LATAbits.LATA0 = 1;  // Turn on the LED1
         }
         misse_ddl += tmr_wait_period(TIMER2);
         count_4++;

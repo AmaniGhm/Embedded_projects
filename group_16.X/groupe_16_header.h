@@ -52,9 +52,7 @@ typedef struct {
 CircularFifo fifo_buffer;
 
 // Variables
-char buffer;
-int Chip_ID = 0x00, count = 0, star_count = 0;
-// char msg[20] ;
+int star_count = 0;
 bool transmit = false;
 
 // prototypes
@@ -70,8 +68,6 @@ void spi_read_two_reg(uint8_t addr , int16_t *value_from_chip);
 void algorithm();
 int compute_average(signed int* arr, int size);
 void fifo_init(CircularFifo *fifo);
-bool fifo_is_empty(CircularFifo *fifo);
-bool fifo_is_full(CircularFifo *fifo);
 void fifo_enqueue(CircularFifo *fifo, char data);
 char fifo_dequeue(CircularFifo *fifo);
 
@@ -126,16 +122,6 @@ void algorithm(){
 void pin_initialization(){
     // All analog pins disabled
     ANSELA = ANSELB = ANSELC = ANSELD = ANSELE = ANSELG = 0x0000;
-
-    TRISGbits.TRISG9 = 0; // Set the pin as output
-    LATGbits.LATG9 = 1;  // Turn on the LED2
-
-    TRISAbits.TRISA0 = 0; // Set the pin as output
-    LATAbits.LATA0 = 0;  // Turn off the LED1
-
-    TRISEbits.TRISE8 = 1; // Set T1 push button as input
-    //TRISEbits.TRISE9 = 1; // Set T2 push button as input
-
 }
 
 // UART 1 initialization
@@ -144,15 +130,14 @@ void UART1_configuration(){
     TRISDbits.TRISD11 = 1; // RPI75 is the RD11 (RD11/RX receiver (input))
     RPINR18bits.U1RXR = 0x4B;// mapping the uart pin to remapable pin RPI75 (75 = 0x4B)
 
-    //IEC0bits.U1RXIE = 1; // uart1 receive interrupt enable 
     IEC0bits.U1TXIE = 1; // uart1 transmit interrupt enable 
 
     // UART Transmitter pin remapping
     TRISDbits.TRISD0 = 0; // RP64 is the RD0 (RD0/TX transmitter (output))
     RPOR0bits.RP64R = 1; // remapping pin RP64 as uart transmitter
     
-    // Interrupt when a character is transferred to the Transmit Shift Register (this implies there is at
-    // least one character open in the transmit buffer) (UTXISEL = 0b00)
+    // nterrupt when the last character is shifted out of the Transmit Shift Register; all transmit
+    // operations are completed (UTXISEL = 0b01)
     U1STAbits.UTXISEL1 = 0b0; 
     U1STAbits.UTXISEL0 = 0b1; 
     
@@ -192,9 +177,7 @@ void tmr_setup_period(int timer, int ms){
         T1CONbits.TCKPS = prescaler; // prescaler 1:256 
         T1CONbits.TON = 1; // starts the timer!
     } else if(timer == 2){
-        //IEC0bits.T2IE = 1; // Enable the timer interrupt
         TMR2 = 0; // reset timer counter
-        //PR2 = 56250; // (144 MHz / 2) / 16 / 10 < 65535!
         PR2 = temp_frq / scale ; // (144 MHz / 2) * 0.2 / scale < 65535!
         T2CONbits.TCKPS = prescaler; // prescaler 1:256 
         T2CONbits.TON = 1; // starts the timer!
@@ -248,7 +231,6 @@ int spi_read(unsigned int addr){
     SPI1BUF = 0x00; // clocking out zeros so that the chip can send the value
     while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
     value_from_chip = SPI1BUF;
-    //U1TXREG = value_from_chip;
     LATDbits.LATD6 = 1; // Enable the chip
     return value_from_chip;
 }
