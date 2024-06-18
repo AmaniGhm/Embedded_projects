@@ -24,7 +24,7 @@ CLEAN_SUBPROJECTS=${CLEAN_SUBPROJECTS_${SUBPROJECTS}}
 
 
 # Project Name
-PROJECTNAME=group_16.X
+PROJECTNAME=group_16_.X
 
 # Active Configuration
 DEFAULTCONF=default

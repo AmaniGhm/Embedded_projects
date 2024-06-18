@@ -41,7 +41,19 @@
 // Constants
 #define TIMER1 1
 #define TIMER2 2
-#define BUFFER_SIZE 64
+#define TIMER3 3
+#define BUFFER_SIZE 130
+
+#define INIT 0
+#define EXECUTE 1
+#define PARSE 2
+
+#define STATE_DOLLAR  (1) // we discard everything until a dollar is found
+#define STATE_TYPE    (2) // we are reading the type of msg until a comma is found
+#define STATE_PAYLOAD (3) // we read the payload until an asterix is found
+#define NEW_MESSAGE (1) // new message received and parsed completely
+#define NO_MESSAGE (0) // no new messages
+
 
 // Circular buffer structure
 
@@ -51,20 +63,41 @@ typedef struct {
     int tail;
 } CircularFifo;
 
-CircularFifo fifo_buffer;
+CircularFifo transmit_fifo_buffer;
+
+CircularFifo receive_fifo_buffer;
+
+
+typedef struct { 
+	int state;
+	char msg_type[6]; // type is 5 chars + string terminator
+	char msg_payload[100];  // assume payload cannot be longer than 100 chars
+	int index_type;
+	int index_payload;
+} parser_state;
+
+parser_state pstate;
 
 // Variables
 int star_count = 0;
 bool transmit = false;
-bool state = false;
-parser_state pstate;
+int state = INIT;
+
 
 
 // prototypes
+
+// supports values up to 200 millisecond / starts the timer
 void tmr_setup_period(int timer, int ms);
+
+// uses the timer flag to wait until it has expired
 int tmr_wait_period(int timer);
 void tmr_wait_ms(int timer, int ms);
+
+// Initializaion of some pins 
 void pin_initialization();
+
+// UART 1 initialization
 void UART1_configuration();
 void ADC1_configuration();
 void PWM_configuration();
@@ -72,86 +105,260 @@ void spi1_configuration();
 int spi_write(unsigned int addr, int data);
 int spi_read(unsigned int addr);
 void spi_read_two_reg(uint8_t addr, int16_t *value_from_chip);
-void algorithm();
 int compute_average(signed int* arr, int size);
 void fifo_init(CircularFifo *fifo);
 void fifo_enqueue(CircularFifo *fifo, char data);
 char fifo_dequeue(CircularFifo *fifo);
+bool fifo_is_full(CircularFifo *fifo);
+bool fifo_is_empty(CircularFifo *fifo);
+/*
+Requires a pointer to a parser state, and the byte to process.
+returns NEW_MESSAGE if a message has been successfully parsed.
+The result can be found in msg_type and msg_payload.
+Parsing another byte will override the contents of those arrays.
+*/
+int parse_byte(parser_state* ps, char byte);
+
+/*
+Takes a string as input, and converts it to an integer. Stops parsing when reaching
+the end of string or a ","
+the result is undefined if a wrong string is passed
+*/
+int extract_integer(const char* str);
+
+/*
+The function takes a string, and an index within the string, and returns the index where the next data can be found
+Example: with the string "10,20,30", and i=0 it will return 3. With the same string and i=3, it will return 6.
+*/  
+int next_value(const char* msg, int i);
+
+// process the command received by the user
+void process_message(const char* msg_type, const char* msg_payload);
+
+// Stop the Motors
+void stop_motor();
 
 /*  ISR  */
 
 //Push button debounce interrupt
-
 void __attribute__((__interrupt__, __auto_psv__)) _INT1Interrupt() {
     IFS1bits.INT1IF = 0;
     IEC0bits.T2IE = 1; //enable T2 interrupt
     tmr_setup_period(TIMER2, 10);
 }
 
+//Push button state switch ISR
 void __attribute__((__interrupt__, __auto_psv__)) _T2Interrupt() {
     IFS0bits.T2IF = 0;
     IEC0bits.T2IE = 0;
     T2CONbits.TON = 0;
     // Check if button is pressed
     if (PORTEbits.RE8 == 1) {
-        state = !state;
-        LATGbits.LATG9 = !LATGbits.LATG9;
+        if (state == INIT){
+            state = PARSE;
+            LATGbits.LATG9 = 0;
+        }
+        else if(state == EXECUTE || state == PARSE){ 
+            state = INIT;
+            LATGbits.LATG9 = 1;
+        }        
     }
     //T2CONbits.TON = 0;
     IEC1bits.INT1IE = 1;
    
 }
 
+void __attribute__((__interrupt__, __auto_psv__)) _T3Interrupt() {
+    IFS0bits.T3IF = 0;
+
+     // Stop
+    stop_motor();
+    
+    // Change the state to parse
+    //printf(" ISR ");
+    state = PARSE;
+    LATAbits.LATA0 = 0;
+    //IEC0bits.T3IE = 0;// interrupt enable
+    T3CONbits.TON = 0;
+}
 
 // UART 1 Transmit Interrupt handler (ISR)
-
 void __attribute__((__interrupt__, __auto_psv__)) _U1TXInterrupt() {
     IFS0bits.U1TXIF = 0;
     char temp;
     if (transmit) {
         for (int i = 0; i < 4; i++) {
-            temp = fifo_dequeue(&fifo_buffer);
+            temp = fifo_dequeue(&transmit_fifo_buffer);
+            
             if (temp == '*') {
-                if (star_count == 1) {
-                    U1TXREG = temp;
-                    transmit = false;
-                    star_count = 0;
-                    break;
-                }
-                star_count++;
+                U1TXREG = temp;
+                transmit = false;
+                break;
             }
+            //if (temp == '\0') {
+            //    transmit = false;
+            //    break;
+            //}
+            
             U1TXREG = temp;
         }
     }
 }
 
+
 void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt() {
     IFS0bits.U1RXIF = 0;
-    
+
+    while (U1STAbits.URXDA) { // While data is available in the RX buffer
+        char received_byte = U1RXREG; // Read the received byte
+        
+        // fill the command receive buffer
+        fifo_enqueue(&receive_fifo_buffer, received_byte);
+       
+    }
    
 }
 
+
 /*  Function  */
 
-// Compute the average value of a given array
-
-int compute_average(signed int* arr, int size) {
-    long long sum = 0;
-    int average;
-    for (int i = 0; i < size; i++) {
-        sum += arr[i];
+int parse_byte(parser_state* ps, char byte) {
+    switch (ps->state) {
+        case STATE_DOLLAR:
+            if (byte == '$') {
+                ps->state = STATE_TYPE;
+                ps->index_type = 0;
+            }
+            break;
+        case STATE_TYPE:
+            if (byte == ',') {
+                ps->state = STATE_PAYLOAD;
+                ps->msg_type[ps->index_type] = '\0';
+                ps->index_payload = 0; // initialize properly the index
+            } else if (ps->index_type == 6) { // error! 
+                ps->state = STATE_DOLLAR;
+                ps->index_type = 0;
+			} else if (byte == '*') {
+				ps->state = STATE_DOLLAR; // get ready for a new message
+                ps->msg_type[ps->index_type] = '\0';
+				ps->msg_payload[0] = '\0'; // no payload
+                return NEW_MESSAGE;
+            } else {
+                ps->msg_type[ps->index_type] = byte; // ok!
+                ps->index_type++; // increment for the next time;
+            }
+            break;
+        case STATE_PAYLOAD:
+            if (byte == '*') {
+                ps->state = STATE_DOLLAR; // get ready for a new message
+                ps->msg_payload[ps->index_payload] = '\0';
+                return NEW_MESSAGE;
+            } else if (ps->index_payload == 100) { // error
+                ps->state = STATE_DOLLAR;
+                ps->index_payload = 0;
+            } else {
+                ps->msg_payload[ps->index_payload] = byte; // ok!
+                ps->index_payload++; // increment for the next time;
+            }
+            break;
     }
-    average = (int) (sum / size);
-    return average;
+    return NO_MESSAGE;
 }
 
-// Function that takes 7ms
+int extract_integer(const char* str) {
+	int i = 0, number = 0, sign = 1;
+	
+	if (str[i] == '-') {
+		sign = -1;
+		i++;
+	}
+	else if (str[i] == '+') {
+		sign = 1;
+		i++;
+	}
+	while (str[i] != ',' && str[i] != '\0') {
+		number *= 10; // multiply the current number by 10;
+		number += str[i] - '0'; // converting character to decimal number
+		i++;
+	}
+	return sign*number;
+}		
 
-void algorithm() {
-    tmr_wait_ms(TIMER1, 7);
+int next_value(const char* msg, int i) {
+	while (msg[i] != ',' && msg[i] != '\0') { i++; }
+	if (msg[i] == ',')
+		i++;
+	return i;
 }
 
-// Initializaion of some pins 
+void process_message(const char* msg_type, const char* msg_payload) {
+    //char msg[10];
+    char ack_msg[10];
+    //printf(" inside process message ");
+    if (strcmp(msg_type, "PCCMD") == 0) {
+        //printf(" after if ");
+        // Acknowledge the command
+        sprintf(ack_msg, "$MACK,1*");
+        for (int i = 0; i < strlen(ack_msg); i++)
+            fifo_enqueue(&transmit_fifo_buffer, ack_msg[i]);
+        transmit = true;
+        U1TXREG = fifo_dequeue(&transmit_fifo_buffer);
+        
+        int i = 0;
+        int command = extract_integer(&msg_payload[i]);
+        i = next_value(msg_payload, i);
+        int duration = extract_integer(&msg_payload[i]);
+
+        switch (command) {
+            case 1:
+                // Handle forward motion for 'duration' milliseconds
+                OC1R = 0;
+                OC2R = 5000;
+                OC3R = 0;
+                OC4R = 5000;
+                //printf(" farward ");
+                break;
+            case 2:
+                // Handle counterclockwise rotation for 'duration' milliseconds
+                OC1R = 7000;
+                OC2R = 0;
+                OC3R = 0;
+                OC4R = 7000;
+                //printf(" clockwise ");
+                break;
+            case 3:
+                // Handle clockwise rotation for 'duration' milliseconds
+                OC1R = 0;
+                OC2R = 7000;
+                OC3R = 7000;
+                OC4R = 0;
+                //printf(" contre clockwise ");
+                break;
+            case 4:
+                // Handle backward motion for 'duration' milliseconds
+                OC1R = 5000;
+                OC2R = 0;
+                OC3R = 5000;
+                OC4R = 0;
+                //printf(" backward ");
+                break;
+            default:
+                // Handle unknown command
+                break;
+        }
+        
+        tmr_setup_period(TIMER3, duration);
+        
+    }
+}
+
+void stop_motor(){
+    
+    OC1R = 0;
+    OC2R = 0;
+    OC3R = 0;
+    OC4R = 0;
+}
 
 void pin_initialization() {
     // All analog pins disabled
@@ -160,6 +367,7 @@ void pin_initialization() {
     //IR enable signal 
     TRISBbits.TRISB9 = 1;
     TRISAbits.TRISA3 = 1;
+    
     //set enable to 1
     LATBbits.LATB9 = 1;
     LATAbits.LATA3 = 1;
@@ -188,8 +396,6 @@ void pin_initialization() {
 
 }
 
-// UART 1 initialization
-
 void UART1_configuration() {
     // UART Receiver pin remapping 
     TRISDbits.TRISD11 = 1; // RPI75 is the RD11 (RD11/RX receiver (input))
@@ -214,26 +420,33 @@ void UART1_configuration() {
 
 void ADC1_configuration() {
 
-    AD1CON1bits.SSRC = 7; // Internal Counter (SAMC) ends sampling and starts conversion
+    // Automatic sample and automatic conversion sequence 
     AD1CON1bits.ASAM = 1; // ADC Sample Control: Sampling begins immediately after conversion
+    AD1CON1bits.SSRC = 0b111; // Internal Counter (SAMC) ends sampling and starts 
+    
     AD1CON2bits.CSCNA = 1; //scan mode
-    AD1CON2bits.CHPS = 00; // ADC Channel selection
-    AD1CON2bits.SMPI = 1; // Sample and Conversion Operation (SMPI) Bits
+    
+    AD1CON2bits.CHPS = 00; // Select CH0 conversion 
+    
+    AD1CON2bits.SMPI = 1; // ADC interrupt is generated at the completion of every 2nd sample/conversion operation
 
     AD1CON3bits.SAMC = 16; //The sampling should last 16 Tad
+    
     AD1CON3bits.ADCS = 8; // Tad = 8Tcy
 
     //Inputs to be scanned
     AD1CSSLbits.CSS11 = 1;
-    AD1CSSLbits.CSS14 = 1;
+    AD1CSSLbits.CSS15 = 1;
 
-    ANSELBbits.ANSB14 = 1;
+    ANSELBbits.ANSB15 = 1;
     ANSELBbits.ANSB11 = 1;
 
     AD1CON1bits.ADON = 1;
+    
     // Configuring Analog Port Pins
     TRISBbits.TRISB11 = 1;
-    TRISBbits.TRISB14 = 1;
+    TRISBbits.TRISB15 = 1;
+   
 }
 
 void PWM_configuration() {
@@ -269,12 +482,13 @@ void PWM_configuration() {
 
     OC1RS = OC2RS = OC3RS = OC4RS = 7200; // number of TMR pulse for choose the frequency of 10kHz
     /* because Tpwm/Tcy = 7200 with Tpwm = 1/10kHz */
-
-
-
+    
+     // Stop
+    OC1R = 0;
+    OC2R = 0;
+    OC3R = 0;
+    OC4R = 0;
 }
-
-// supports values up to 200 millisecond / starts the timer
 
 void tmr_setup_period(int timer, int ms) {
     // Fcy = Fosc / 2 = 144000000 / 2 = 72000000 (number of clocks in one second) // the osc freq is 144MHZ
@@ -309,10 +523,14 @@ void tmr_setup_period(int timer, int ms) {
         PR2 = temp_frq / scale; // (144 MHz / 2) * 0.2 / scale < 65535!
         T2CONbits.TCKPS = prescaler; // prescaler 1:256  
         T2CONbits.TON = 1; // starts the timer!
+    } else if (timer == 3) {
+        TMR3 = 0; // reset timer counter
+        PR3 = temp_frq / scale; // (144 MHz / 2) * 0.2 / scale < 65535!
+        T3CONbits.TCKPS = prescaler;
+        IEC0bits.T3IE = 1;// interrupt enable  
+        T3CONbits.TON = 1; // starts the timer!
     }
 }
-
-// uses the timer flag to wait until it has expired
 
 int tmr_wait_period(int timer) {
     if (timer == 1) {
@@ -323,6 +541,11 @@ int tmr_wait_period(int timer) {
     } else if (timer == 2) {
         if (IFS0bits.T2IF == 1) {
             IFS0bits.T2IF = 0;
+            return 1;
+        }
+    } else if (timer == 3) {
+        if (IFS0bits.T3IF == 1) {
+            IFS0bits.T3IF = 0;
             return 1;
         }
     }
@@ -337,102 +560,57 @@ int tmr_wait_period(int timer) {
                 IFS0bits.T2IF = 0;
                 break;
             }
+        } else if (timer == 3) {
+            if (IFS0bits.T3IF == 1) {
+                IFS0bits.T3IF = 0;
+                break;
+            }
         }
     }
     return 0;
 }
-
-// Timer function
 
 void tmr_wait_ms(int timer, int ms) {
     tmr_setup_period(timer, ms);
     tmr_wait_period(timer);
 }
 
-// Reaturns the data read from the address "addr"
-
-int spi_read(unsigned int addr) {
-    LATDbits.LATD6 = 0; // Enable the chip
-    int trash, value_from_chip;
-    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
-    SPI1BUF = addr | 0x80; // Set the MSB to 1 to indicate a read operation
-    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
-    trash = SPI1BUF;
-    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
-    SPI1BUF = 0x00; // clocking out zeros so that the chip can send the value
-    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
-    value_from_chip = SPI1BUF;
-    LATDbits.LATD6 = 1; // Enable the chip
-    return value_from_chip;
-}
-
-void spi_read_two_reg(uint8_t addr, int16_t *value_from_chip) {
-    LATDbits.LATD6 = 0; // Enable the chip
-    int trash;
-    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
-    SPI1BUF = addr | 0x80; // Set the MSB to 1 to indicate a read operation
-    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
-    trash = SPI1BUF;
-    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
-    SPI1BUF = 0x00; // clocking out zeros so that the chip can send the value of the first register
-    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
-    value_from_chip[0] = SPI1BUF;
-    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
-    SPI1BUF = 0x00; // clocking out zeros so that the chip can send the value of the second register
-    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
-    value_from_chip[1] = SPI1BUF;
-    LATDbits.LATD6 = 1; // disable the chip
-}
-
-// Write to address "addr" the data "data" 
-
-int spi_write(unsigned int addr, int data) {
-    LATDbits.LATD6 = 0; // Enable the chip
-    int trash;
-    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
-    SPI1BUF = addr & 0x7F; // Set the MSB to 0 to indicate a write operation
-    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
-    trash = SPI1BUF; // nothing to expect from the chip but the read is necessary to clear the buffer
-    while (SPI1STATbits.SPITBF == 1); // Transmission hasn't started yet
-    SPI1BUF = data; // Send the mode bits to set the chip to sleep mode
-    while (SPI1STATbits.SPIRBF == 0); // No data to be read (Receive buffer empty)
-    trash = SPI1BUF; // nothing to expect from the chip but the read is necessary to clear the buffer
-    LATDbits.LATD6 = 1; // Enable the chip
-    return 0;
-}
-
-// SPI initialization (Fcy = 72Mhz , The SPI clock is 281.25KHz)
-
-void spi1_configuration() {
-    // setting pins input and output
-    TRISFbits.TRISF13 = 0; // Set pin (RF13) as output (MOSI)
-    TRISAbits.TRISA1 = 1; // Set pin (RFA1) as input (MISO)
-    TRISFbits.TRISF12 = 0; // Set pin (RF12) as output (SCK clock)
-    TRISBbits.TRISB3 = 0; // Set pin (RB3) as output (CS chip select of the SPI)
-    TRISBbits.TRISB4 = 0; // Set pin (RB3) as output (CS chip select of the SPI)
-    TRISDbits.TRISD6 = 0; // Set pin (RB3) as output (CS chip select of the SPI magnetometer)
-
-    LATBbits.LATB3 = 1; // Set pin (RB3) as output (CS chip select of the SPI)
-    LATBbits.LATB4 = 1; // Set pin (RB3) as output (CS chip select of the SPI)
-    LATDbits.LATD6 = 1; // Set pin (RB3) as output (CS chip select of the SPI magnetometer)
-
-    // remapping pins 
-    RPINR20bits.SDI1R = 0b0010001; // MISO (SDI1 : data input) (RPI17) 
-    RPOR12bits.RP109R = 0b0000101; // MOSI (SDO1 : data output) (RP109)
-    RPOR11bits.RP108R = 0b0000110; // SCK1 : clock output 
-
-    SPI1CON1bits.MSTEN = 1; // set the chip to master mode  
-    SPI1CON1bits.MODE16 = 0; // byte mode (8-bit)
-    SPI1CON1bits.PPRE = 0b00; // Primary prescaler 1:1 (0b00 for 64:1) 
-    SPI1CON1bits.SPRE = 0b100; // Secondary prescalar 8:1 (0b100 for 4:1)
-    SPI1CON1bits.CKP = 1; // Set the SPI clock to operate on falling edge 
-    SPI1STATbits.SPIEN = 1; // Enable the SPI
-}
-
 void fifo_init(CircularFifo *fifo) {
     fifo->head = 0;
     fifo->tail = 0;
 }
+
+/*void fifo_enqueue(CircularFifo *fifo, char data) {
+    char msg[10];
+    if (!fifo_is_full(fifo)) {
+        fifo->buffer[fifo->head] = data;
+        fifo->head = (fifo->head + 1) % BUFFER_SIZE;
+    } else {
+
+        // buffer is full
+        sprintf(msg, "$MACK,0*");
+        for (int i = 0; i < strlen(msg); i++)
+            fifo_enqueue(&transmit_fifo_buffer, msg[i]);
+        transmit = true;
+        U1TXREG = fifo_dequeue(&transmit_fifo_buffer);
+    }
+}
+
+char fifo_dequeue(CircularFifo *fifo) {
+    
+    if (fifo->head != fifo->tail) {  // Check if buffer is not empty
+        char data = fifo->buffer[fifo->tail];
+        fifo->buffer[fifo->tail] = '\0';
+        fifo->tail = (fifo->tail + 1) % BUFFER_SIZE;
+        return data;
+    } else {
+        // Handle the case when the buffer is empty, e.g., return a special value, log an error, etc.
+        // For this example, we'll return a null character.
+        //printf("Error: Buffer empty");
+        //return '\0';
+        return ;
+    }
+}*/
 
 void fifo_enqueue(CircularFifo *fifo, char data) {
     fifo->buffer[fifo->head] = data;
@@ -443,6 +621,14 @@ char fifo_dequeue(CircularFifo *fifo) {
     char data = fifo->buffer[fifo->tail];
     fifo->tail = (fifo->tail + 1) % BUFFER_SIZE;
     return data;
+}
+
+bool fifo_is_full(CircularFifo *fifo) {
+    return ((fifo->head + 1) % BUFFER_SIZE) == fifo->tail;
+}
+
+bool fifo_is_empty(CircularFifo *fifo) {
+    return fifo->head == fifo->tail;
 }
 
 #ifdef	__cplusplus

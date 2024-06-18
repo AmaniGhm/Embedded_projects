@@ -47,29 +47,6 @@ typedef struct {
 	int index_payload;
 } parser_state;
 
-// parser initialization
-
-
-/*
-Requires a pointer to a parser state, and the byte to process.
-returns NEW_MESSAGE if a message has been successfully parsed.
-The result can be found in msg_type and msg_payload.
-Parsing another byte will override the contents of those arrays.
-*/
-int parse_byte(parser_state* ps, char byte);
-
-/*
-Takes a string as input, and converts it to an integer. Stops parsing when reaching
-the end of string or a ","
-the result is undefined if a wrong string is passed
-*/
-int extract_integer(const char* str);
-
-/*
-The function takes a string, and an index within the string, and returns the index where the next data can be found
-Example: with the string "10,20,30", and i=0 it will return 3. With the same string and i=3, it will return 6.
-*/  
-int next_value(const char* msg, int i);
 
 
 #ifdef	__cplusplus

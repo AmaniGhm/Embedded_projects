@@ -10,77 +10,115 @@
 #include "group_16.h"
 
 int main(void) {
-    
+
     //parser initialization 
     pstate.state = STATE_DOLLAR;
-    pstate.index_type = 0; 
+    pstate.index_type = 0;
     pstate.index_payload = 0;
-    
+
+    pin_initialization();
     UART1_configuration();
     PWM_configuration();
     ADC1_configuration();
-    pin_initialization();
-    
-    fifo_init(&fifo_buffer);
-    char msg[30];
 
-    // Initialize PWM outputs
-    OC1R = 0;
-    OC2R = 0;
-    OC3R = 0;
-    OC4R = 0;
+    fifo_init(&transmit_fifo_buffer);
+    fifo_init(&receive_fifo_buffer);
 
-    int IR_ADC = 0, Vbat_ADC = 0;
-    double IR = 0, Vbat = 0;
-    double distance = 0;
-
-    
-
-    int count_1s = 0;
+    char battery_msg[14], distance_msg[17];
+    double IR = 0, Vbat = 0, distance = 0;
+    int result, count_1s = 0, IR_ADC = 0, Vbat_ADC = 0, count_100ms = 0;
+    bool command = false;
     tmr_setup_period(TIMER1, 1); // 1KHz
     while (1) {
 
+        // ADC battery and sensor readings
         AD1CON1bits.DONE = 0;
         while (!AD1CON1bits.DONE);
         Vbat_ADC = ADC1BUF0;
         IR_ADC = ADC1BUF1;
-        Vbat = ((Vbat_ADC * 3.3) / 1024)*3;
+        Vbat = ((Vbat_ADC * 3.3) / 1023)*3;
         IR = (IR_ADC * 3.3) / 1023;
         distance = (2.34 - 4.74 * IR + 4.06 * pow(IR, 2) - 1.60 * pow(IR, 3) + 0.24 * pow(IR, 4))*100; //in cm
 
-        if (count_1s % 1000 == 0) { 
+        if (count_100ms == 100) {
 
-            sprintf(msg, "$MBATT, %.2f*$MDIST, %.2f*", Vbat, distance);
-            for (int i = 0; i < strlen(msg); i++)
-                fifo_enqueue(&fifo_buffer, msg[i]);
+            sprintf(distance_msg, "$MDIST,%.2f*", distance);
+            for (int i = 0; i < strlen(distance_msg); i++)
+                fifo_enqueue(&transmit_fifo_buffer, distance_msg[i]);
             transmit = true;
-            U1TXREG = fifo_dequeue(&fifo_buffer);
-            count_1s = 0;
-            LATAbits.LATA0 = !LATAbits.LATA0; // Turn off LED
-            LATBbits.LATB8 = !LATBbits.LATB8;
-            LATFbits.LATF1 = !LATFbits.LATF1;
-        }
-
-        if (state) {
-            // Move forward
-            OC1R = 0;
-            OC2R = 7000;
-            OC3R = 0;
-            OC4R = 3000;
-
-        } else {
-            // Stop
-            OC1R = 0;
-            OC2R = 0;
-            OC3R = 0;
-            OC4R = 0;
+            U1TXREG = fifo_dequeue(&transmit_fifo_buffer);
+            count_100ms = 0;
 
         }
 
+        if (count_1s == 1000) {
+
+            LATAbits.LATA0 = !LATAbits.LATA0; // toggle LED
+            sprintf(battery_msg, "$MBATT,%.2f*", Vbat);
+            for (int i = 0; i < strlen(battery_msg); i++)
+                fifo_enqueue(&transmit_fifo_buffer, battery_msg[i]);
+            transmit = true;
+            U1TXREG = fifo_dequeue(&transmit_fifo_buffer);
+
+        }
+
+
+
+        switch (state) {
+            case INIT: // wait start
+
+                // Initialize PWM outputs
+                stop_motor();
+
+                // LED blinking
+                if (count_1s == 1000) {
+                    LATBbits.LATB8 = !LATBbits.LATB8;
+                    LATFbits.LATF1 = !LATFbits.LATF1;
+                    count_1s = 0;
+                }
+                break;
+            case EXECUTE:
+
+                // Process the new message
+                if (command) {
+                    //U1TXREG = 'P';
+                    process_message(pstate.msg_type, pstate.msg_payload);
+                    command = false;
+                    *pstate.msg_type = '\0';
+                    *pstate.msg_payload = '\0';
+                }
+                
+                if (distance <= 33){
+                    // Hit the breaks (stop the robot )
+                    stop_motor();
+                }
+
+                break;
+            case PARSE:
+
+                // parse the command
+                if (fifo_is_empty(&receive_fifo_buffer))
+                    break;
+                else {
+                    result = parse_byte(&pstate, fifo_dequeue(&receive_fifo_buffer));
+                    if (result == NEW_MESSAGE) {
+
+                        command = true;
+                        state = EXECUTE;
+                    }
+
+                    break;
+                }
+
+        }
         tmr_wait_period(TIMER1);
+        
+        if (count_1s == 1000) 
+            count_1s = 0;
+                
         count_1s++;
+        count_100ms++;
     }
-
 
     return 0;
 }
