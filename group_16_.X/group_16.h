@@ -377,6 +377,10 @@ void pin_initialization() {
     TRISFbits.TRISF1 = 0; // LED output
     LATFbits.LATF1 = 1; // Set LED initially on
 
+    // Brakes Lights
+    TRISFbits.TRISF0 = 0; // LED output
+    LATFbits.LATF0 = 0; // Set LED initially off
+    
     //Remapping INT1 to RE8
     RPINR0bits.INT1R = 0x58;
     INTCON2bits.GIE = 1;
@@ -577,14 +581,13 @@ void fifo_enqueue(CircularFifo *fifo, char data) {
     } else {
 
         // buffer is full
-        if (fifo == &receive_fifo_buffer) {
+        if (fifo == &receive_fifo_buffer) { // If the uart reception circular buffer is full send the error command
             sprintf(msg, "$MACK,0*");
             for (int i = 0; i < strlen(msg); i++)
                 fifo_enqueue(&transmit_fifo_buffer, msg[i]);
             transmit = true;
             U1TXREG = fifo_dequeue(&transmit_fifo_buffer);
         }
-
     }
 }
 
@@ -595,9 +598,7 @@ char fifo_dequeue(CircularFifo *fifo) {
         fifo->tail = (fifo->tail + 1) % BUFFER_SIZE;
         return data;
     } else {
-        // Handle the case when the buffer is empty, e.g., return a special value, log an error, etc.
-        // For this example, we'll return a null character.
-        printf("Error: Buffer empty");
+        // return empty character
         return '\0';
     }
 }

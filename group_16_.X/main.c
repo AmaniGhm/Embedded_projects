@@ -91,6 +91,13 @@ int main(void) {
                 if (distance <= 20) {
                     // Stop the motors
                     stop_motor();
+                    
+                    //Turn On the brakes lights
+                    LATFbits.LATF0 = 1;
+                }else{
+                    
+                    // Turn Off the Brakes lights
+                    LATFbits.LATF0 = 0;
                 }
 
                 break;
