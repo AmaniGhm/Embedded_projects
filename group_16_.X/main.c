@@ -10,7 +10,7 @@
 #include "group_16.h"
 
 int main(void) {
-    
+
     // PIn UART PWM ADC Configurations 
     pin_initialization();
     UART1_configuration();
@@ -20,19 +20,19 @@ int main(void) {
     // Initialize the buffer
     fifo_init(&transmit_fifo_buffer);
     fifo_init(&receive_fifo_buffer);
-    
+
     char battery_msg[14], distance_msg[17];
     double IR = 0, Vbat = 0, distance = 0;
     int result, count_1s = 0, IR_ADC = 0, Vbat_ADC = 0, count_100ms = 0;
     bool command = false;
-    
+
     // Parser initialization 
     pstate.state = STATE_DOLLAR;
     pstate.index_type = 0;
     pstate.index_payload = 0;
-    
+
     tmr_setup_period(TIMER1, 1); // 1KHz
-    
+
     while (1) {
 
         // ADC battery and sensor readings
@@ -87,8 +87,8 @@ int main(void) {
                     *pstate.msg_type = '\0';
                     *pstate.msg_payload = '\0';
                 }
-                
-                if (distance <= 20){
+
+                if (distance <= 20) {
                     // Stop the motors
                     stop_motor();
                 }
@@ -110,13 +110,13 @@ int main(void) {
                 }
 
         }
-        
-        if (count_1s == 1000) 
+
+        if (count_1s == 1000)
             count_1s = 0;
-        
+
         count_1s++;
         count_100ms++;
-        
+
         tmr_wait_period(TIMER1);
     }
 

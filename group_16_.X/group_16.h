@@ -42,11 +42,11 @@
 #define TIMER1 1
 #define TIMER2 2
 #define TIMER3 3
-#define BUFFER_SIZE 130
+#define BUFFER_SIZE 130 // Transmition/Reception buffer size
 
-#define INIT 0
-#define EXECUTE 1
-#define PARSE 2
+#define INIT 0      // Buggy "wait for start" state
+#define EXECUTE 1   // Buggy "Execute" state
+#define PARSE 2     // Command parsing state 
 
 #define STATE_DOLLAR  (1) // we discard everything until a dollar is found
 #define STATE_TYPE    (2) // we are reading the type of msg until a comma is found
@@ -63,7 +63,7 @@ typedef struct {
     int tail;
 } CircularFifo;
 
-CircularFifo transmit_fifo_buffer;
+CircularFifo transmit_fifo_buffer; 
 
 CircularFifo receive_fifo_buffer;
 
@@ -75,13 +75,13 @@ typedef struct {
     int index_payload;
 } parser_state;
 
-parser_state pstate;
+parser_state pstate; // Parser structure
 
 // Variables
-int star_count = 0;
-bool transmit = false, times_up = false;
-int state = INIT;
-long long t3_ticks;
+bool transmit = false; // Transmition start/stop flag
+bool times_up = false; // T3 flag to calculate long periods
+int state = INIT; // Buggy state 
+long long t3_ticks; // T3 clock ticks 
 
 
 // prototypes
@@ -97,10 +97,13 @@ void pin_initialization();
 
 // UART 1 initialization
 void UART1_configuration();
+
 //ADC1 initialization
 void ADC1_configuration();
+
 //PWM initialization
 void PWM_configuration();
+
 void fifo_init(CircularFifo *fifo);
 void fifo_enqueue(CircularFifo *fifo, char data);
 char fifo_dequeue(CircularFifo *fifo);
@@ -112,6 +115,7 @@ void process_message(const char* msg_type, const char* msg_payload);
 
 // Stop the Motors
 void stop_motor();
+
 /*
 Requires a pointer to a parser state, and the byte to process.
 returns NEW_MESSAGE if a message has been successfully parsed.
@@ -136,16 +140,14 @@ int next_value(const char* msg, int i);
 
 /*  ISR  */
 
-//Push button debounce interrupt
-
+// Push button debounce interrupt
 void __attribute__((__interrupt__, __auto_psv__)) _INT1Interrupt() {
     IFS1bits.INT1IF = 0;
     IEC0bits.T2IE = 1; //enable T2 interrupt
     tmr_setup_period(TIMER2, 10);
 }
 
-//Push button state switch ISR
-
+// Push button state switch ISR
 void __attribute__((__interrupt__, __auto_psv__)) _T2Interrupt() {
     IFS0bits.T2IF = 0;
     IEC0bits.T2IE = 0;
@@ -155,16 +157,15 @@ void __attribute__((__interrupt__, __auto_psv__)) _T2Interrupt() {
     if (PORTEbits.RE8 == 1) {
         if (state == INIT) {
             state = PARSE;
-            LATGbits.LATG9 = 0;
         } else if (state == EXECUTE || state == PARSE) {
             state = INIT;
-            LATGbits.LATG9 = 1;
         }
     }
     IEC1bits.INT1IE = 1;
 
 }
 
+// ISR to handle the command duration (T3 is the only timer that can handle any time period )
 void __attribute__((__interrupt__, __auto_psv__)) _T3Interrupt() {
     IFS0bits.T3IF = 0;
 
@@ -186,13 +187,11 @@ void __attribute__((__interrupt__, __auto_psv__)) _T3Interrupt() {
         // Change the state to parse
         state = PARSE;
         times_up = false;
-        LATAbits.LATA0 = 0;
         T3CONbits.TON = 0;
     }
 }
 
 // UART 1 Transmit Interrupt handler (ISR)
-
 void __attribute__((__interrupt__, __auto_psv__)) _U1TXInterrupt() {
     IFS0bits.U1TXIF = 0;
     char temp;
@@ -212,7 +211,6 @@ void __attribute__((__interrupt__, __auto_psv__)) _U1TXInterrupt() {
 }
 
 // UART 1 Receive Interrupt handler (ISR)
-
 void __attribute__((__interrupt__, __auto_psv__)) _U1RXInterrupt() {
     IFS0bits.U1RXIF = 0;
 
@@ -297,11 +295,8 @@ int next_value(const char* msg, int i) {
 }
 
 void process_message(const char* msg_type, const char* msg_payload) {
-    //char msg[10];
     char ack_msg[10];
-    //printf(" inside process message ");
     if (strcmp(msg_type, "PCCMD") == 0) {
-        //printf(" after if ");
         // Acknowledge the command
         sprintf(ack_msg, "$MACK,1*");
         for (int i = 0; i < strlen(ack_msg); i++)
@@ -343,9 +338,6 @@ void process_message(const char* msg_type, const char* msg_payload) {
                 OC3R = 5000;
                 OC4R = 0;
                 break;
-            default:
-                // Handle unknown command
-                break;
         }
         tmr_setup_period(TIMER3, duration);
     }
@@ -377,13 +369,10 @@ void pin_initialization() {
     TRISAbits.TRISA0 = 0; // LED output
     LATAbits.LATA0 = 1; // Set LED initially on
 
-    //test led
-    TRISGbits.TRISG9 = 0; // LED output
-    LATGbits.LATG9 = 1; // Set LED initially on
-
     //Left Side Lights
     TRISBbits.TRISB8 = 0; // LED output
     LATBbits.LATB8 = 1; // Set LED initially on
+    
     //Right Side Lights
     TRISFbits.TRISF1 = 0; // LED output
     LATFbits.LATF1 = 1; // Set LED initially on
@@ -449,14 +438,12 @@ void ADC1_configuration() {
     // Configuring Analog Port Pins
     TRISBbits.TRISB11 = 1;
     TRISBbits.TRISB15 = 1;
-
 }
 
 void PWM_configuration() {
 
     // clear all register for Output compare 1 2 3 and 4 (OC1, OC2, OC3, OC4)
     OC1CON1 = OC1CON2 = OC2CON1 = OC2CON2 = OC3CON1 = OC3CON2 = OC4CON1 = OC4CON2 = 0;
-
     
     OC1CON1bits.OCTSEL = 7; // select input clock for the OC1 module
     OC1CON1bits.OCM = 0b110; // Edge-Aligned
